@@ -1,0 +1,72 @@
+# Remaps app buttons (NETFLIX, Prime Video) on the living-room Samsung TV remote.
+# Which buttons go where is set by REMAP in Infisical (default netflix=plex).
+# Polls the TV's local API; serves Prometheus metrics + /healthz on :9090.
+# No ingress or storage.
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+
+controllers:
+  main:
+    replicas: 1
+    # Two pods would both react to Netflix and fight over the TV.
+    strategy: Recreate
+    pod:
+      annotations:
+        secret.reloader.stakater.com/reload: "infisical-samsung-remote-remap-secret"
+    containers:
+      main:
+        image:
+          repository: ghcr.io/hobroker/samsung-remote-remap
+          tag: "2.1.0"
+          pullPolicy: IfNotPresent
+        # Every key in Infisical /samsung-remote-remap becomes an env var:
+        # TV_IP and TV_TOKEN (required), REMAP and POLL_SECONDS (optional).
+        envFrom:
+          - secretRef:
+              name: infisical-samsung-remote-remap-secret
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              # 503 once the poll loop hasn't completed an iteration in 120s.
+              httpGet:
+                path: /healthz
+                port: 9090
+              initialDelaySeconds: 10
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+
+service:
+  main:
+    controller: main
+    ports:
+      metrics:
+        port: 9090
+
+serviceMonitor:
+  main:
+    enabled: true
+    jobLabel: samsung-remote-remap
+    serviceName: '{{ include "bjw-s.common.lib.chart.names.name" $ }}'
+    endpoints:
+      - port: metrics
+        interval: 1m
