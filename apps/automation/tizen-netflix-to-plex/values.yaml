@@ -1,0 +1,40 @@
+# Redirects the NETFLIX remote button on the living-room Samsung TV to Plex.
+# Outbound-only: polls the TV's local API, so no service, ingress or storage.
+
+defaultPodOptions:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+
+controllers:
+  main:
+    replicas: 1
+    # Two pods would both react to Netflix and fight over the TV.
+    strategy: Recreate
+    pod:
+      annotations:
+        secret.reloader.stakater.com/reload: "infisical-tizen-netflix-to-plex-secret"
+    containers:
+      main:
+        image:
+          repository: ghcr.io/hobroker/tizen-netflix-to-plex
+          tag: "1.0.1"
+          pullPolicy: IfNotPresent
+        # TV_IP and TV_TOKEN come from Infisical (/tizen-netflix-to-plex).
+        envFrom:
+          - secretRef:
+              name: infisical-tizen-netflix-to-plex-secret
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi

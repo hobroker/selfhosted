@@ -36,7 +36,7 @@ Run your own media server, backups, monitoring, automation, and more — on hard
 
 ## Overview
 
-**<!-- stats:start -->31 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed the same way — one Helm chart plus GitOps. The stack:
+**<!-- stats:start -->32 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed the same way — one Helm chart plus GitOps. The stack:
 
 - **[Kubernetes](https://kubernetes.io/)** — runs everything (distribution-agnostic: Talos, k3s, …)
 - **[bjw-s app-template](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)** — the single Helm chart every app is built on, so configs stay consistent
@@ -166,11 +166,12 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 
 ### Automation
 
-| App                                  | Description                                                                        | Source Code                                    |
-| ------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------- |
-| [hermes](apps/automation/hermes)     | Personal AI agent that connects to messaging platforms and runs tasks autonomously | <https://github.com/NousResearch/hermes-agent> |
-| [n8n](apps/automation/n8n)           | Workflow automation platform                                                       | <https://github.com/n8n-io/n8n>                |
-| [openclaw](apps/automation/openclaw) | AI assistant that connects to messaging platforms and executes tasks autonomously  | <https://github.com/openclaw/openclaw>         |
+| App                                                            | Description                                                                        | Source Code                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------- |
+| [hermes](apps/automation/hermes)                               | Personal AI agent that connects to messaging platforms and runs tasks autonomously | <https://github.com/NousResearch/hermes-agent>      |
+| [n8n](apps/automation/n8n)                                     | Workflow automation platform                                                       | <https://github.com/n8n-io/n8n>                     |
+| [openclaw](apps/automation/openclaw)                           | AI assistant that connects to messaging platforms and executes tasks autonomously  | <https://github.com/openclaw/openclaw>              |
+| [tizen-netflix-to-plex](apps/automation/tizen-netflix-to-plex) | Makes the NETFLIX button on the Samsung TV remote open Plex instead                | <https://github.com/hobroker/tizen-netflix-to-plex> |
 
 ### Backup
 
