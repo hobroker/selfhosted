@@ -9,8 +9,21 @@ Polls the TV's local API (ports 8001/8002). When Netflix
 becomes the visible app it launches Plex, waits until Plex is on screen, then
 closes Netflix. While this runs, Netflix can't be used on the TV.
 
-Outbound-only: no service, ingress or storage. It runs as a single replica
-with the `Recreate` strategy, because two pods would both react to Netflix.
+No ingress or storage. It runs as a single replica with the `Recreate`
+strategy, because two pods would both react to Netflix.
+
+## Metrics & health
+
+The app serves Prometheus metrics and a health check on port `9090`:
+
+- **`/metrics`**: a ServiceMonitor scrapes it every minute. Metrics are prefixed
+  `netflix_to_plex_`. The useful ones are `redirects_total{result}`,
+  `plex_launch_attempts_total`, `switch_duration_seconds` and `tv_reachable`.
+  See the [app README](https://github.com/hobroker/tizen-netflix-to-plex#metrics)
+  for the full list.
+- **`/healthz`**: the liveness probe. It returns `503` once the poll loop has
+  gone 120 seconds without completing an iteration, and Kubernetes restarts the
+  pod. A TV that's off doesn't fail it.
 
 ## Installing/upgrading
 
