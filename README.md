@@ -166,12 +166,12 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 
 ### Automation
 
-| App                                                            | Description                                                                        | Source Code                                         |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------- |
-| [hermes](apps/automation/hermes)                               | Personal AI agent that connects to messaging platforms and runs tasks autonomously | <https://github.com/NousResearch/hermes-agent>      |
-| [n8n](apps/automation/n8n)                                     | Workflow automation platform                                                       | <https://github.com/n8n-io/n8n>                     |
-| [openclaw](apps/automation/openclaw)                           | AI assistant that connects to messaging platforms and executes tasks autonomously  | <https://github.com/openclaw/openclaw>              |
-| [tizen-netflix-to-plex](apps/automation/tizen-netflix-to-plex) | Makes the NETFLIX button on the Samsung TV remote open Plex instead                | <https://github.com/hobroker/tizen-netflix-to-plex> |
+| App                                                          | Description                                                                        | Source Code                                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------------- |
+| [hermes](apps/automation/hermes)                             | Personal AI agent that connects to messaging platforms and runs tasks autonomously | <https://github.com/NousResearch/hermes-agent>     |
+| [n8n](apps/automation/n8n)                                   | Workflow automation platform                                                       | <https://github.com/n8n-io/n8n>                    |
+| [openclaw](apps/automation/openclaw)                         | AI assistant that connects to messaging platforms and executes tasks autonomously  | <https://github.com/openclaw/openclaw>             |
+| [samsung-remote-remap](apps/automation/samsung-remote-remap) | Remaps the NETFLIX and Prime Video buttons on the Samsung TV remote to another app | <https://github.com/hobroker/samsung-remote-remap> |
 
 ### Backup
 

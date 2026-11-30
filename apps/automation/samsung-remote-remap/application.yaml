@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: tizen-netflix-to-plex
+  name: samsung-remote-remap
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -12,14 +12,14 @@ spec:
   sources:
     - repoURL: https://github.com/hobroker/selfhosted.git
       targetRevision: HEAD
-      path: apps/automation/tizen-netflix-to-plex/config
+      path: apps/automation/samsung-remote-remap/config
     - repoURL: https://bjw-s-labs.github.io/helm-charts
       chart: app-template
       targetRevision: 5.3.0
       helm:
-        releaseName: tizen-netflix-to-plex
+        releaseName: samsung-remote-remap
         valueFiles:
-          - $values/apps/automation/tizen-netflix-to-plex/values.yaml
+          - $values/apps/automation/samsung-remote-remap/values.yaml
     - repoURL: https://github.com/hobroker/selfhosted.git
       targetRevision: HEAD
       ref: values

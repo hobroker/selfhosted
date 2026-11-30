@@ -1,4 +1,5 @@
-# Redirects the NETFLIX remote button on the living-room Samsung TV to Plex.
+# Remaps app buttons (NETFLIX, Prime Video) on the living-room Samsung TV remote.
+# Which buttons go where is set by REMAP in Infisical (default netflix=plex).
 # Polls the TV's local API; serves Prometheus metrics + /healthz on :9090.
 # No ingress or storage.
 
@@ -16,17 +17,18 @@ controllers:
     strategy: Recreate
     pod:
       annotations:
-        secret.reloader.stakater.com/reload: "infisical-tizen-netflix-to-plex-secret"
+        secret.reloader.stakater.com/reload: "infisical-samsung-remote-remap-secret"
     containers:
       main:
         image:
-          repository: ghcr.io/hobroker/tizen-netflix-to-plex
-          tag: "1.1.0"
+          repository: ghcr.io/hobroker/samsung-remote-remap
+          tag: "2.1.0"
           pullPolicy: IfNotPresent
-        # TV_IP and TV_TOKEN come from Infisical (/tizen-netflix-to-plex).
+        # Every key in Infisical /samsung-remote-remap becomes an env var:
+        # TV_IP and TV_TOKEN (required), REMAP and POLL_SECONDS (optional).
         envFrom:
           - secretRef:
-              name: infisical-tizen-netflix-to-plex-secret
+              name: infisical-samsung-remote-remap-secret
         probes:
           liveness:
             enabled: true
@@ -63,7 +65,7 @@ service:
 serviceMonitor:
   main:
     enabled: true
-    jobLabel: tizen-netflix-to-plex
+    jobLabel: samsung-remote-remap
     serviceName: '{{ include "bjw-s.common.lib.chart.names.name" $ }}'
     endpoints:
       - port: metrics
