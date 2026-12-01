@@ -4,7 +4,7 @@
 
 ```
 apps/
-  <category>/           # automation, backup, development, media, monitoring, network, system
+  <category>/           # automation, backup, dashboard, development, media, monitoring, network, system
     <app>/
       application.yaml  # ArgoCD Application manifest
       values.yaml       # Helm values overrides (bjw-s-labs/app-template chart)

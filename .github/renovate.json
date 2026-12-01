@@ -38,6 +38,10 @@
       "groupName": "backup"
     },
     {
+      "matchFileNames": ["apps/dashboard/**"],
+      "groupName": "dashboard"
+    },
+    {
       "matchFileNames": ["apps/development/**"],
       "groupName": "development"
     },

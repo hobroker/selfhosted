@@ -36,7 +36,7 @@ Run your own media server, backups, monitoring, automation, and more — on hard
 
 ## Overview
 
-**<!-- stats:start -->32 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed the same way — one Helm chart plus GitOps. The stack:
+**<!-- stats:start -->33 self-hosted apps across 8 categories<!-- stats:end -->**, all deployed the same way — one Helm chart plus GitOps. The stack:
 
 - **[Kubernetes](https://kubernetes.io/)** — runs everything (distribution-agnostic: Talos, k3s, …)
 - **[bjw-s app-template](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)** — the single Helm chart every app is built on, so configs stay consistent
@@ -179,6 +179,12 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 | ---------------------------------- | ------------------------------------------------------- | ------------------------------------------ |
 | [backrest](apps/backup/backrest)   | A web-accessible backup solution built on top of restic | <https://github.com/garethgeorge/backrest> |
 | [syncthing](apps/backup/syncthing) | Continuous file synchronization                         | <https://github.com/syncthing/syncthing>   |
+
+### Dashboard
+
+| App                                 | Description                                                                   | Source Code                               |
+| ----------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------- |
+| [homepage](apps/dashboard/homepage) | A modern, highly customizable application dashboard with service integrations | <https://github.com/gethomepage/homepage> |
 
 ### Development
 
