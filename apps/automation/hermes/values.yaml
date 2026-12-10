@@ -43,36 +43,6 @@ controllers:
             cpu: 2000m
             memory: 2Gi
 
-      dashboard:
-        image:
-          repository: docker.io/nousresearch/hermes-agent
-          tag: v1.0.0
-          pullPolicy: IfNotPresent
-        # Binding to a non-loopback host engages the dashboard's fail-closed
-        # auth gate: it refuses to start unless an auth provider is configured.
-        # The HERMES_DASHBOARD_BASIC_AUTH_* username/password vars live in
-        # /opt/data/.env (set via the dashboard's API Keys page, persisted on
-        # the PVC), so every path to the dashboard lands behind a login — never
-        # with --insecure. Two paths are exposed: the MetalLB LAN IP and the
-        # Traefik ingress (both below); the ingress additionally sits behind
-        # Cloudflare Access, which must be configured before the DNS record
-        # is created. See README § "Accessing the dashboard".
-        args:
-          - dashboard
-          - --host
-          - 0.0.0.0
-          - --no-open
-        env:
-          HERMES_UID: "1000"
-          HERMES_GID: "1000"
-        resources:
-          requests:
-            cpu: 50m
-            memory: 128Mi
-          limits:
-            cpu: 500m
-            memory: 512Mi
-
 service:
   main:
     controller: main
@@ -83,6 +53,8 @@ service:
     ports:
       http:
         port: 9119
+      webapp:
+        port: 9120
 
 ingress:
   main:
@@ -96,6 +68,9 @@ ingress:
             pathType: Prefix
             service:
               identifier: main
+              # explicit port: without a primary service port the chart picks
+              # 'http' (9119) alphabetically; the webapp is served on 9120
+              port: 9120
 
 persistence:
   data:
@@ -107,6 +82,4 @@ persistence:
     advancedMounts:
       main:
         main:
-          - path: /opt/data
-        dashboard:
           - path: /opt/data
