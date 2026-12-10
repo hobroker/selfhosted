@@ -68,6 +68,9 @@ ingress:
             pathType: Prefix
             service:
               identifier: main
+              # explicit port: without a primary service port the chart picks
+              # 'http' (9119) alphabetically; the webapp is served on 9120
+              port: 9120
 
 persistence:
   data:
