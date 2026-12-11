@@ -69,8 +69,29 @@ nodeExporter:
 alertmanager:
   enabled: false
 
+# recording rules feed the bundled Grafana dashboards (cluster:*, node:*,
+# namespace:* metrics); alerting groups are off since there's no alertmanager
 defaultRules:
-  create: false # no alertmanager to route these to
+  create: true
+  rules:
+    # recording groups the chart leaves off by default
+    k8sContainerCpuLimits: true
+    k8sContainerCpuRequests: true
+    k8sContainerMemoryLimits: true
+    k8sContainerMemoryRequests: true
+    # alerting-only groups
+    alertmanager: false
+    configReloaders: false
+    general: false
+    kubeStateMetrics: false
+    kubernetesApps: false
+    kubernetesResources: false
+    kubernetesStorage: false
+    kubernetesSystem: false
+    network: false
+    nodeExporterAlerting: false
+    prometheus: false
+    prometheusOperator: false
 
 kubeApiServer:
   enabled: false
