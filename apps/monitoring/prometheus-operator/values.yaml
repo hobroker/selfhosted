@@ -2,6 +2,9 @@ prometheus:
   prometheusSpec:
     enableAdminAPI: true
     retention: 60d
+    # cap disk use below the PVC size so the TSDB never fills the volume;
+    # leaves headroom for compaction and the WAL
+    retentionSize: 16GiB
     scrapeInterval: 1m
     podMonitorSelectorNilUsesHelmValues: false
     serviceMonitorSelectorNilUsesHelmValues: false
@@ -15,7 +18,7 @@ prometheus:
           storageClassName: "longhorn-retain"
           resources:
             requests:
-              storage: 10Gi
+              storage: 20Gi
   ingress:
     enabled: true
     ingressClassName: traefik
