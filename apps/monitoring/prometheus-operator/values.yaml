@@ -93,6 +93,12 @@ defaultRules:
     prometheus: false
     prometheusOperator: false
 
+kubelet:
+  serviceMonitor:
+    # chart default is 10s, which made cAdvisor ~80% of all ingested samples;
+    # 1m matches the global scrapeInterval
+    cAdvisorInterval: 1m
+
 kubeApiServer:
   enabled: false
 
