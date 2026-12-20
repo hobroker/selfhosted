@@ -228,4 +228,4 @@ title and fails the PR otherwise.
 
 ## Keeping Docs in Sync
 
-If you change the app README format, categories, or PR process in this file, also check `CLAUDE.md` — it summarizes and links to this information for AI assistant context.
+When you change a convention, the app README format, categories, or the PR process, update every doc that states it in the same change: this file, `AGENTS.md` (which `CLAUDE.md` imports), and `README.md` where it applies. `AGENTS.md` is the agent entrypoint and should route to this file rather than duplicate its templates.
