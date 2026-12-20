@@ -144,11 +144,13 @@ Longhorn also provides a `longhorn-retain` StorageClass, whose `Retain` reclaim 
 
 Secrets are managed via [Infisical](https://infisical.com/) using the [infisical-operator](apps/system/infisical-operator). Each app's `README.md` lists the required secrets and the Infisical secret name they are sourced from.
 
-If you don't use Infisical, you can create Kubernetes Secrets manually — just make sure the Secret names and keys match what each app's templates expect.
+If you don't use Infisical, remove or skip each app's `config/infisical-<app>-secret.yaml` (and its entry in `config/kustomization.yaml`, if present) before applying `config/`, then create Kubernetes Secrets manually — make sure the Secret names and keys match what the app's templates expect.
 
 ## Deploying an App
 
 Before deploying any app, review its `values.yaml` and update domains, paths, and other environment-specific values to match your setup. Some apps contain hardcoded domains (e.g. `jellyfin.hobroker.me`) that must be changed.
+
+Also make sure the required host directories ([Host Directories](#host-directories)) and secrets ([Secrets](#secrets)) exist first — a missing secret sends the pod into `CrashLoopBackOff`.
 
 Each app's `README.md` includes instructions for both **ArgoCD** and **plain Helm** deployment, along with any extra steps required (secrets, host volumes, config files).
 
@@ -239,7 +241,7 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 
 - **Pod stuck in `Pending`** — check that the PersistentVolume exists and the host directory has been created (`kubectl describe pod <name>` will show the exact error)
 - **ArgoCD sync failed** — run `argocd app get <name>` or check the ArgoCD UI for error details
-- **Ingress not reachable** — verify Traefik is running (`kubectl get pods -n traefik`) and that your domain's DNS points to the cluster's external IP
+- **Ingress not reachable** — verify Traefik is running (`kubectl get pods -n kube-system`) and that your domain's DNS points to the cluster's external IP
 - **Secrets missing** — ensure the Infisical operator is synced, or create the required Kubernetes Secrets manually (check the app's `README.md` for the expected Secret names)
 
 ## References
