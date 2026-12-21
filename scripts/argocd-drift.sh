@@ -293,4 +293,22 @@ if [ "$remaining_issues" -eq 0 ]; then
 fi
 
 printf 'DRIFT DETECTED: %d issue(s) remaining\n' "$remaining_issues"
+
+printf '\nHint:\n'
+if [ $((manifest_drift - manifest_applied)) -gt 0 ]; then
+  if [ "$BASE_REF" = "origin/master" ]; then
+    printf '  Apply drifted Application manifests: scripts/argocd-drift.sh --apply\n'
+  else
+    printf '  Apply drifted Application manifests: scripts/argocd-drift.sh --apply %s\n' "$BASE_REF"
+  fi
+fi
+if [ "$apply_failed" -gt 0 ]; then
+  printf '  Fix the kubectl apply errors above, then re-run with --apply.\n'
+fi
+if [ "$status_issues" -gt 0 ] || [ "$revision_issues" -gt 0 ]; then
+  printf '  Wait for Argo CD auto-sync, or force sync an app: argocd app sync <app>\n'
+fi
+if [ "$live_only" -gt 0 ]; then
+  printf '  Live-only Applications: add their manifest to master, or remove them if unused.\n'
+fi
 exit 1
