@@ -120,11 +120,10 @@ kubectl apply -f bootstrap/system.yaml
 
 The resulting order (apps in the same wave deploy in parallel):
 
-1. [metallb](apps/system/metallb) — load balancer (assigns external IPs)
+1. [metallb](apps/system/metallb) · [infisical-operator](apps/system/infisical-operator) — load balancer (assigns external IPs) + secret injection
 2. [longhorn](apps/system/longhorn) · [traefik](apps/system/traefik) — persistent storage + ingress
-3. [infisical-operator](apps/system/infisical-operator) — secret injection
-4. [reloader](apps/system/reloader) — rolling restarts on config/secret changes
-5. [tuppr](apps/system/tuppr) — automated Talos Linux and Kubernetes upgrades
+3. [reloader](apps/system/reloader) — rolling restarts on config/secret changes
+4. [tuppr](apps/system/tuppr) — automated Talos Linux and Kubernetes upgrades
 
 > Every app — system and workload alike — sets `syncPolicy.automated`, so ArgoCD deploys changes as soon as they are pushed; for system apps it also lets the app-of-apps drive them in order. Two system apps sit outside the wave and their Application is applied manually: [argocd](apps/system/argocd) (bootstrapped separately, manages itself) and [rancher](apps/system/rancher) (an optional management UI).
 

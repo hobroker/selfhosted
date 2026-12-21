@@ -4,6 +4,11 @@ image:
 
 reloader:
   reloadOnCreate: true
-
-serviceMonitor:
-  enabled: true
+  service:
+    port: 9090
+  serviceMonitor:
+    enabled: true
+    annotations:
+      # Prometheus operator installs the ServiceMonitor CRD; don't block the
+      # sync if reloader is applied before prometheus-operator.
+      argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true

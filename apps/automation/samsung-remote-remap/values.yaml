@@ -67,6 +67,10 @@ serviceMonitor:
     enabled: true
     jobLabel: samsung-remote-remap
     serviceName: '{{ include "bjw-s.common.lib.chart.names.name" $ }}'
+    annotations:
+      # Prometheus operator installs the ServiceMonitor CRD; don't block the
+      # sync if samsung-remote-remap is applied before prometheus-operator.
+      argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
     endpoints:
       - port: metrics
         interval: 1m
