@@ -13,19 +13,20 @@ Closes #
 - [ ] New app
 - [ ] App update (version bump / config change)
 - [ ] Bug fix
-- [ ] Docs / agent instructions
+- [ ] Docs
 - [ ] Other
 
 ### Deployment notes
 
 <!-- Anything needed before merging? e.g. secrets added to Infisical, new host
 directories, or a manual `kubectl apply` for new apps / `application.yaml`
-changes. Leave blank if none. -->
+changes. Remove this section if none. -->
 
 ### Verification
 
-<!-- What did you run or check? Mark N/A where a check does not apply. -->
+<!-- What did you run or check? Mark N/A where a check does not apply.
+See CONTRIBUTING.md § Opening a Pull Request for the commands. -->
 
-- [ ] Local CI checks: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run generate -- --check`
-- [ ] `scripts/helm-validate.sh` for app manifest changes
+- [ ] Local CI checks
+- [ ] App manifests render and pass kubeconform validation
 - [ ] Verified on the cluster / rollout healthy
