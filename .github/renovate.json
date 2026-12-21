@@ -25,7 +25,8 @@
     },
     {
       "matchManagers": ["npm"],
-      "groupName": "NPM packages"
+      "groupName": "NPM packages",
+      "rangeStrategy": "bump"
     },
     {
       "matchManagers": ["helm-values", "argocd", "helmv3"],
