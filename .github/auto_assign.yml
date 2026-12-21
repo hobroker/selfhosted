@@ -1,0 +1,6 @@
+# Assign the PR author as the assignee. No reviewers are added.
+addReviewers: false
+addAssignees: author
+
+# The action skips draft PRs by default; run on them too.
+runOnDraft: true
