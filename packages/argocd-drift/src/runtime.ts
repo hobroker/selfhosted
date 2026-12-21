@@ -70,6 +70,11 @@ export class GitRepo {
     return result.stdout;
   }
 
+  readFileIfExists(ref: string, path: string): string | null {
+    const result = this.run("git", ["show", `${ref}:${path}`]);
+    return result.status === 0 ? result.stdout : null;
+  }
+
   remoteUrl(): string {
     const result = this.run("git", ["remote", "get-url", "origin"]);
     return result.status === 0 ? result.stdout.trim() : "";

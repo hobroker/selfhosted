@@ -1,4 +1,10 @@
-import { diffValues, formatDiffPath, normalizeManifest, normalizeRepoUrl } from "./manifest";
+import {
+  diffValues,
+  extractIngressUrls,
+  formatDiffPath,
+  normalizeManifest,
+  normalizeRepoUrl,
+} from "./manifest";
 
 describe("normalizeManifest", () => {
   it("strips Argo CD and kubectl annotations while keeping user annotations", () => {
@@ -104,5 +110,75 @@ describe("normalizeRepoUrl", () => {
     expect(normalizeRepoUrl("git@github.com:hobroker/selfhosted.git")).toBe(
       "https://github.com/hobroker/selfhosted",
     );
+  });
+});
+
+describe("extractIngressUrls", () => {
+  it("extracts app-template ingress hosts and ignores disabled ingresses", () => {
+    const values = {
+      ingress: {
+        main: {
+          enabled: true,
+          hosts: [{ host: "bazarr.example.com", paths: [{ path: "/" }] }],
+        },
+        disabled: {
+          enabled: false,
+          hosts: [{ host: "disabled.example.com" }],
+        },
+      },
+    };
+
+    expect(extractIngressUrls(values)).toEqual(["https://bazarr.example.com"]);
+  });
+
+  it("supports string hosts and hostname fields across nested charts", () => {
+    const values = {
+      prometheus: {
+        ingress: {
+          enabled: true,
+          hosts: ["prometheus.example.com"],
+        },
+      },
+      grafana: {
+        ingress: {
+          enabled: true,
+          hosts: ["grafana.example.com"],
+        },
+      },
+      server: {
+        ingress: {
+          enabled: true,
+          hostname: "argo.example.com",
+        },
+      },
+    };
+
+    expect(extractIngressUrls(values)).toEqual([
+      "https://prometheus.example.com",
+      "https://grafana.example.com",
+      "https://argo.example.com",
+    ]);
+  });
+
+  it("supports charts with a top-level hostname value", () => {
+    expect(extractIngressUrls({ hostname: "rancher.example.com" })).toEqual([
+      "https://rancher.example.com",
+    ]);
+  });
+
+  it("deduplicates hosts and skips templated hostnames", () => {
+    const values = {
+      ingress: {
+        main: {
+          enabled: true,
+          hosts: [{ host: "app.example.com" }, { host: "app.example.com" }],
+        },
+        other: {
+          hosts: [{ host: "{{ .Release.Name }}.example.com" }],
+        },
+      },
+    };
+
+    expect(extractIngressUrls(values)).toEqual(["https://app.example.com"]);
   });
 });

@@ -47,6 +47,7 @@ describe("renderReport", () => {
       {
         baseRef: "origin/master",
         baseSha: "f19547924a80",
+        argoCdUrl: "https://argo.example.com",
         analysis: withCounts({
           notDeployed: [{ name: "openclaw", path: "apps/automation/openclaw/application.yaml" }],
         }),
@@ -60,6 +61,7 @@ describe("renderReport", () => {
     expect(report).toContain(
       "Comparing live Argo CD Applications with origin/master (f19547924a80)",
     );
+    expect(report).toContain("Argo CD: https://argo.example.com");
     expect(report).toContain("▸ Application manifests");
     expect(report).toContain(
       "  ○ not deployed  openclaw (apps/automation/openclaw/application.yaml)",

@@ -46,6 +46,16 @@ describe("GitRepo", () => {
         stdout: "git@github.com:hobroker/selfhosted.git\n",
         stderr: "",
       },
+      "git show origin/master:apps/backup/backrest/values.yaml": {
+        status: 0,
+        stdout: "ingress:\n  main:\n    enabled: true\n",
+        stderr: "",
+      },
+      "git show origin/master:apps/media/bazarr/values.yaml": {
+        status: 128,
+        stdout: "",
+        stderr: "fatal: path does not exist",
+      },
     });
     const repo = new GitRepo(runner);
 
@@ -56,6 +66,10 @@ describe("GitRepo", () => {
       "bootstrap/system.yaml",
     ]);
     expect(repo.showFile("origin/master", "bootstrap/system.yaml")).toContain("Application");
+    expect(repo.readFileIfExists("origin/master", "apps/backup/backrest/values.yaml")).toContain(
+      "ingress:",
+    );
+    expect(repo.readFileIfExists("origin/master", "apps/media/bazarr/values.yaml")).toBeNull();
     expect(repo.remoteUrl()).toBe("git@github.com:hobroker/selfhosted.git");
     expect(calls.map((c) => [c.command, ...c.args])).toContainEqual([
       "git",

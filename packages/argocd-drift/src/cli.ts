@@ -1,7 +1,7 @@
 import { Command } from "commander";
 import { parse } from "yaml";
 import { analyzeDrift } from "./analyze";
-import { normalizeManifest } from "./manifest";
+import { extractIngressUrls, normalizeManifest } from "./manifest";
 import { renderReport, reportExitCode } from "./output";
 import type { AppliedManifest, FailedManifest } from "./output";
 import { defaultRunner, GitRepo, Kubectl } from "./runtime";
@@ -29,6 +29,16 @@ function parseRepoApp(path: string, content: string): RepoApp {
   return { name, path, manifest: normalizeManifest(parsed) };
 }
 
+function argoCdUrlFor(git: GitRepo, baseRef: string): string | null {
+  const content = git.readFileIfExists(baseRef, "apps/system/argocd/values.yaml");
+  if (content === null) return null;
+  try {
+    return extractIngressUrls(parse(content))[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function run(gitRef: string, options: { apply: boolean; context?: string }): void {
   const context = (options.context ?? process.env.KUBECTL_CONTEXT) || undefined;
   const git = new GitRepo();
@@ -49,6 +59,7 @@ function run(gitRef: string, options: { apply: boolean; context?: string }): voi
     repoApps,
     liveApps,
   });
+  const argoCdUrl = argoCdUrlFor(git, baseRef);
 
   const applied: AppliedManifest[] = [];
   const failed: FailedManifest[] = [];
@@ -70,6 +81,7 @@ function run(gitRef: string, options: { apply: boolean; context?: string }): voi
   const model = {
     baseRef,
     baseSha,
+    argoCdUrl,
     analysis,
     applyRequested: options.apply,
     applied,

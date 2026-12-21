@@ -27,6 +27,7 @@ export interface FailedManifest {
 export interface ReportModel {
   baseRef: string;
   baseSha: string;
+  argoCdUrl?: string | null;
   analysis: Analysis;
   applyRequested: boolean;
   applied: AppliedManifest[];
@@ -61,6 +62,9 @@ export function renderReport(model: ReportModel, colors: Palette = pc): string {
   lines.push(
     `${colors.cyan(colors.bold("Comparing live Argo CD Applications with"))} ${colors.bold(baseRef)} ${colors.dim(`(${baseSha.slice(0, 12)})`)}`,
   );
+  if (model.argoCdUrl) {
+    lines.push(`${colors.dim("Argo CD:")} ${colors.cyan(model.argoCdUrl)}`);
+  }
 
   lines.push("", colors.blue(colors.bold("▸ Application manifests")));
   for (const drift of analysis.manifestDrifts) {

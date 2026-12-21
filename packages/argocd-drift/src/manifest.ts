@@ -80,6 +80,57 @@ export function formatDiffPath(path: DiffPathSegment[]): string {
   return path.join(".");
 }
 
+export function extractIngressUrls(values: unknown): string[] {
+  const urls: string[] = [];
+  const seen = new Set<string>();
+
+  const addHost = (raw: string): void => {
+    const trimmed = raw.trim();
+    if (trimmed.length === 0 || trimmed.includes("{{")) return;
+    const url = /^https?:\/\//i.test(trimmed)
+      ? trimmed.replace(/\/+$/, "")
+      : `https://${trimmed.replace(/\/+$/, "")}`;
+    if (!seen.has(url)) {
+      seen.add(url);
+      urls.push(url);
+    }
+  };
+
+  const walk = (value: unknown, inIngress: boolean): void => {
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item, inIngress);
+      return;
+    }
+    if (!isRecord(value)) return;
+
+    if (inIngress) {
+      if (value.enabled === false) return;
+      if (typeof value.host === "string") addHost(value.host);
+      if (typeof value.hostname === "string") addHost(value.hostname);
+      if (Array.isArray(value.hosts)) {
+        for (const host of value.hosts) {
+          if (typeof host === "string") {
+            addHost(host);
+          } else {
+            walk(host, true);
+          }
+        }
+      }
+    }
+
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "hosts" && inIngress) continue;
+      walk(child, inIngress || key.toLowerCase().includes("ingress"));
+    }
+  };
+
+  walk(values, false);
+  if (isRecord(values) && typeof values.hostname === "string") {
+    addHost(values.hostname);
+  }
+  return urls;
+}
+
 export function normalizeRepoUrl(url: string): string {
   let normalized = url.trim();
   const sshMatch = /^git@github\.com:(.+)$/.exec(normalized);
