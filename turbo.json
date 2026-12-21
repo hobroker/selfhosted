@@ -4,9 +4,6 @@
     "typecheck": {
       "cache": true
     },
-    "lint": {
-      "cache": true
-    },
     "test": {
       "cache": false
     }
