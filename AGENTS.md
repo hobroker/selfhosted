@@ -23,6 +23,7 @@ repo docs and is loaded on demand.
 | Regenerating `README.md` Apps tables / catalog tool                    | `packages/catalog/` and run `npm run generate`          |
 | Checking/fixing Argo CD drift from master                              | `packages/argocd-drift/` and run `npm run argocd-drift` |
 | CI, manifest validation, Helm template checks                          | `.github/workflows/` and `scripts/helm-validate.sh`     |
+| Triaging/fixing Trivy vulnerability reports                            | `.claude/skills/trivy-remediation/SKILL.md`             |
 | Deploying on the cluster, watching a rollout                           | Deploy and inspect below                                |
 
 When you add, rename, or remove a doc or convention, update this table and the

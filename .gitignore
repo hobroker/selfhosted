@@ -4,6 +4,10 @@
 node_modules
 .turbo
 
-.claude
+.claude/*
+!.claude/skills/
+!.claude/skills/**
+__pycache__/
+*.pyc
 
 .vscode
