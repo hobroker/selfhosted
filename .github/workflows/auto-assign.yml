@@ -1,0 +1,21 @@
+name: Auto Assign
+
+# `opened` fires for PRs created directly as drafts too, so draft PRs get the
+# author assigned as well; `ready_for_review` covers draft -> ready.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+jobs:
+  auto-assign-author:
+    runs-on: ubuntu-latest
+    permissions:
+      # The action fetches its own config via the contents API (no checkout).
+      contents: read
+      # Assignees go through the Issues API, so this needs issues: write.
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: kentaro-m/auto-assign-action@v2.0.2
+        with:
+          configuration-path: .github/auto_assign.yml
