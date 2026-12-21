@@ -56,38 +56,27 @@ helm upgrade --install tuppr oci://ghcr.io/home-operations/charts/tuppr \
 
 ## Upgrade plans
 
-Tuppr only upgrades when you create a `TalosUpgrade` and/or `KubernetesUpgrade`
-resource — installing the controller does not change any node versions.
-Examples (replace the versions with the targets you want; tuppr upgrades to
-exactly the version specified and does not enforce Talos's sequential upgrade
-path):
+Tuppr only upgrades when a `TalosUpgrade` and/or `KubernetesUpgrade` resource
+exists — installing the controller does not change any node versions. The plans
+are tracked in `config/` and applied by ArgoCD:
 
-```yaml
-apiVersion: tuppr.home-operations.com/v1alpha1
-kind: TalosUpgrade
-metadata:
-  name: cluster
-spec:
-  talos:
-    version: v1.14.8
----
-apiVersion: tuppr.home-operations.com/v1alpha1
-kind: KubernetesUpgrade
-metadata:
-  name: kubernetes
-spec:
-  kubernetes:
-    version: v1.38.0
-```
+- `config/talos-upgrade.yaml` — edit `spec.talos.version` and merge to upgrade
+  Talos. Bump one minor version at a time, in order.
+- `config/kubernetes-upgrade.yaml` — edit `spec.kubernetes.version` and merge
+  to upgrade Kubernetes. There is exactly one `KubernetesUpgrade` per cluster.
+
+Both start at the currently running versions, so deploying tuppr does not
+trigger an upgrade until you bump them. Because the Application auto-syncs from
+`master`, merging a version bump starts the rollout after health checks pass.
+Tuppr patches the node's `.machine.install.image` to the target image during an
+upgrade — keep any out-of-band machine config copy in sync with the new tag.
 
 ```sh
-kubectl apply -f upgrades.yaml
 kubectl get talosupgrade -w
 kubectl get kubernetesupgrade -w
 ```
 
 Only one upgrade runs at a time cluster-wide. There may be many queued
-`TalosUpgrade` plans, but exactly one `KubernetesUpgrade` per cluster — edit its
-`spec.kubernetes.version` to upgrade again. See the
+`TalosUpgrade` plans, but exactly one `KubernetesUpgrade` per cluster. See the
 [docs](https://tuppr.home-operations.com/) for health checks, parallel batches,
 maintenance windows, hooks, notifications, and monitoring.

@@ -12,6 +12,9 @@ metadata:
 spec:
   project: default
   sources:
+    - repoURL: https://github.com/hobroker/selfhosted.git
+      targetRevision: HEAD
+      path: apps/system/tuppr/config
     - repoURL: ghcr.io/home-operations/charts
       chart: tuppr
       targetRevision: 0.5.16
