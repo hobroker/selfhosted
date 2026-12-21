@@ -1,5 +1,8 @@
 # Contributing
 
+Using a coding agent? Start it at [`AGENTS.md`](AGENTS.md); it routes to the
+relevant sections of this file and the repo docs.
+
 ## Project Structure
 
 ```

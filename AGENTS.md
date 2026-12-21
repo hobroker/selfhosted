@@ -56,6 +56,17 @@ npm run generate -- --check  # verify README is up to date (CI)
 `scripts/helm-validate.sh` renders every `app-template` app's `values.yaml`
 and validates the result (needs `helm` and `kubeconform`).
 
+Validate before finishing, matching the change:
+
+- Docs/README/catalog: `npm run format:check` and
+  `npm run generate -- --check`; run lint, typecheck, and tests too if
+  `packages/` changed.
+- `values.yaml`, `config/`, or `application.yaml`: `npm run format:check`, and
+  `scripts/helm-validate.sh` when `helm` and `kubeconform` are available.
+- Before a PR, run all local CI checks:
+  `npm run format:check && npm run lint && npm run typecheck && npm run test && npm run generate -- --check`
+  (kubeconform and Helm validation run in CI; see `.github/workflows/ci.yml`).
+
 ## Repo map
 
 - `apps/<category>/<app>/` — one dir per app: `application.yaml` (ArgoCD), `values.yaml` (Helm), `README.md` (doc-generator input), optional `config/` (PVs, Infisical secrets, kustomization).

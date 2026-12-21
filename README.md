@@ -257,6 +257,8 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+Using a coding agent? Point it at [AGENTS.md](AGENTS.md) — the agent entrypoint that routes to the docs relevant to its task.
+
 If you find this useful:
 
 [![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/guidelines/download-assets-sm-2.svg)](https://www.buymeacoffee.com/hobroker)
