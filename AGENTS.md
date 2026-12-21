@@ -56,7 +56,7 @@ npm run generate -- --check  # verify README is up to date (CI)
 `scripts/helm-validate.sh` renders every `app-template` app's `values.yaml`
 and validates the result (needs `helm` and `kubeconform`).
 
-`scripts/check-argocd-drift.sh [--apply] [git-ref]` compares live Argo CD
+`scripts/argocd-drift.sh [--apply] [git-ref]` compares live Argo CD
 Applications and their sync state with the Application manifests on `git-ref`
 (default: `origin/master`). Pass `--apply` to `kubectl apply` drifted
 Application manifests (existing apps only). It needs `kubectl` and `jq`; set
@@ -79,7 +79,7 @@ Validate before finishing, matching the change:
 - `bootstrap/system.yaml` — root app-of-apps deploying `apps/system` in sync-wave order.
 - `packages/catalog/` — TypeScript CLI that generates the `README.md` apps table.
 - `scripts/helm-validate.sh` — renders and validates app-template manifests.
-- `scripts/check-argocd-drift.sh` — reports live Argo CD Applications that differ from `origin/master`.
+- `scripts/argocd-drift.sh` — reports live Argo CD Applications that differ from `origin/master`.
 - `.github/workflows/` — CI: format, lint, typecheck, tests, kubeconform, helm-validate, docs check.
 
 Full tree, categories, and file templates: `CONTRIBUTING.md` § Project Structure and § Adding a new App.
@@ -112,8 +112,8 @@ kubectl get pods -n default              # app pods
 kubectl logs -n default <pod>            # pod logs
 kubectl describe pod -n default <pod>    # events + config
 kubectl apply -f apps/<cat>/<app>/application.yaml  # deploy an app
-scripts/check-argocd-drift.sh            # check live Applications vs origin/master
-scripts/check-argocd-drift.sh --apply    # apply drifted Application manifests
+scripts/argocd-drift.sh            # check live Applications vs origin/master
+scripts/argocd-drift.sh --apply    # apply drifted Application manifests
 kubectl get ingress -A                   # check Traefik routes
 kubectl get secret -n default            # list secrets
 ```

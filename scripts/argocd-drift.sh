@@ -10,7 +10,7 @@
 #   - Self-hosted git source revisions not synced to the target ref commit
 #   - Applications whose sync status is not Synced or health is not Healthy
 #
-# Usage: scripts/check-argocd-drift.sh [--apply] [git-ref]
+# Usage: scripts/argocd-drift.sh [--apply] [git-ref]
 #        --apply  apply drifted Application manifests with kubectl apply.
 #                 Existing deployed Applications are updated from git-ref;
 #                 apps not deployed are not created and live-only apps are
@@ -22,7 +22,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: scripts/check-argocd-drift.sh [--apply] [git-ref]
+Usage: scripts/argocd-drift.sh [--apply] [git-ref]
 
 Compare live Argo CD Applications in namespace "argocd" with Application
 manifests on the given git ref (default: origin/master).
