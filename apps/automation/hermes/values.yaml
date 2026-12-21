@@ -20,7 +20,7 @@ controllers:
       main:
         image:
           repository: docker.io/nousresearch/hermes-agent
-          tag: v1.0.0
+          tag: v1.0.8
           pullPolicy: IfNotPresent
         # Keep the image's default /init (s6-overlay PID 1) entrypoint and only
         # override the command, exactly as docker-compose does.

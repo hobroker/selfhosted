@@ -7,7 +7,7 @@ controllers:
       main:
         image:
           repository: n8nio/n8n
-          tag: 3.6.1
+          tag: 3.7.4
           pullPolicy: IfNotPresent
         env:
           GENERIC_TIMEZONE: "Europe/Chisinau"
