@@ -70,6 +70,10 @@ trigger an upgrade until you bump them. Because the Application auto-syncs from
 `master`, merging a version bump starts the rollout after health checks pass.
 Tuppr patches the node's `.machine.install.image` to the target image during an
 upgrade — keep any out-of-band machine config copy in sync with the new tag.
+For a local copy at `~/.talos/controlplane.yaml`, run
+`./scripts/update-talos-controlplane.sh` to sync the Talos installer and
+Kubernetes component image tags from the manifests above (override the path
+with `TALOS_CONTROLPLANE`).
 
 ```sh
 kubectl get talosupgrade -w
