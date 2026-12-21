@@ -79,6 +79,10 @@
     {
       "matchPackageNames": ["linuxserver/jellyfin"],
       "allowedVersions": "<=19"
+    },
+    {
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
     }
   ]
 }
