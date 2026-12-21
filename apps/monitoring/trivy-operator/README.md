@@ -37,3 +37,5 @@ helm upgrade --install trivy-operator aquasecurity/trivy-operator \
 - Results are stored as Kubernetes custom resources (`VulnerabilityReport`, `ConfigAuditReport`, `ExposedSecretReport`, `RbacAssessmentReport`, …).
 - Metrics are scraped by Prometheus via the chart's `ServiceMonitor`; the [Trivy Operator Grafana dashboard](https://grafana.com/grafana/dashboards/17813) can be imported into Grafana.
 - No secrets are required unless private registries are scanned.
+- Trivy uses the in-memory cache backend because Standalone scan jobs share `/tmp/trivy/.cache` across containers in multi-container pods, which otherwise causes `cache may be in use by another process` failures.
+- Infra-assessment node collection is disabled on this Talos cluster: Talos has no systemd and a read-only root filesystem, so the node-collector's default hostPath mounts fail.

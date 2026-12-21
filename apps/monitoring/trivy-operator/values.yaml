@@ -2,6 +2,10 @@
 operator:
   scanJobsConcurrentLimit: 2
   scanJobTTL: "1h"
+  # Talos has a read-only root filesystem and no systemd, so the node-collector
+  # hostPath mounts fail with CreateContainerError. Vulnerability scanning does
+  # not depend on node collection.
+  infraAssessmentScannerEnabled: false
 
 # Skip high-churn / infrastructure namespaces. Workload apps in default and
 # monitoring are still scanned.
@@ -16,6 +20,13 @@ resources:
     memory: 512Mi
 
 trivy:
+  # Multi-container scan pods share /tmp/trivy/.cache and the default filesystem
+  # cache backend takes an exclusive flock, so sibling containers fail with
+  # "cache may be in use by another process: timeout". The memory backend gives
+  # each scan container its own cache. See aquasecurity/trivy-operator#2967.
+  configFile:
+    cache:
+      backend: memory
   resources:
     requests:
       cpu: 100m

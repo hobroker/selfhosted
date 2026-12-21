@@ -1,5 +1,9 @@
 global:
   domain: argo.hobroker.me
+  image:
+    # Chart 10.20.12 defaults to v3.6.6; v3.6.7 includes the Dec 15 GHSA
+    # patches. Drop this override once the chart bundles v3.6.7.
+    tag: v3.6.7
 
 configs:
   params:
