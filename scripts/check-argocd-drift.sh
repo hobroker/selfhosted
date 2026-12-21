@@ -10,28 +10,62 @@
 #   - Self-hosted git source revisions not synced to the target ref commit
 #   - Applications whose sync status is not Synced or health is not Healthy
 #
-# Usage: scripts/check-argocd-drift.sh [git-ref]
+# Usage: scripts/check-argocd-drift.sh [--apply] [git-ref]
+#        --apply  apply drifted Application manifests with kubectl apply.
+#                 Existing deployed Applications are updated from git-ref;
+#                 apps not deployed are not created and live-only apps are
+#                 not deleted.
 # Env:   KUBECTL_CONTEXT=<context>  Optional kubectl context to use.
 #
-# Exit codes: 0 = no drift, 1 = drift detected, 2 = usage/cluster error.
+# Exit codes: 0 = no drift (or all drift applied), 1 = drift remains, 2 = usage/cluster error.
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: scripts/check-argocd-drift.sh [git-ref]
+Usage: scripts/check-argocd-drift.sh [--apply] [git-ref]
 
 Compare live Argo CD Applications in namespace "argocd" with Application
 manifests on the given git ref (default: origin/master).
+
+Options:
+  --apply  Apply the manifests from git-ref to Applications with manifest drift
+           (does not create not-deployed apps or delete live-only apps)
 
 Environment:
   KUBECTL_CONTEXT  Optional kubectl context to use (default: current context)
 EOF
 }
 
-if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-  usage
-  exit 0
-fi
+APPLY=false
+BASE_REF="origin/master"
+BASE_REF_SET=false
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --apply)
+      APPLY=true
+      shift
+      ;;
+    -*)
+      echo "error: unknown option: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+    *)
+      if [ "$BASE_REF_SET" = true ]; then
+        echo "error: too many arguments" >&2
+        usage >&2
+        exit 2
+      fi
+      BASE_REF="$1"
+      BASE_REF_SET=true
+      shift
+      ;;
+  esac
+done
 
 for cmd in git kubectl jq; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -40,7 +74,6 @@ for cmd in git kubectl jq; do
   fi
 done
 
-BASE_REF="${1:-origin/master}"
 if ! git rev-parse --verify --quiet "${BASE_REF}^{commit}" >/dev/null; then
   echo "error: git ref not found: $BASE_REF" >&2
   exit 2
@@ -113,6 +146,7 @@ printf 'Comparing live Argo CD Applications with %s (%s)\n\n' "$BASE_REF" "${BAS
 
 manifest_drift=0
 not_deployed=0
+: >"$TMPDIR/apply.tsv"
 
 printf '== Application manifests ==\n'
 while IFS=$'\t' read -r name path; do
@@ -130,6 +164,7 @@ while IFS=$'\t' read -r name path; do
     '($l[0]) == ($m[0])' >/dev/null; then
     manifest_drift=$((manifest_drift + 1))
     printf '  DRIFT %s (%s)\n' "$name" "$path"
+    printf '%s\t%s\n' "$name" "$path" >>"$TMPDIR/apply.tsv"
     jq -nr --slurpfile l "$live_norm" --slurpfile m "$TMPDIR/repo-${name}.json" '
       def diffs($live; $master; $path):
         if $live == $master then empty
@@ -222,15 +257,40 @@ if [ "$status_issues" -eq 0 ] && [ "$revision_issues" -eq 0 ]; then
   printf '  no issues\n'
 fi
 
-total_issues=$((manifest_drift + live_only + status_issues + revision_issues))
+manifest_applied=0
+apply_failed=0
+if [ "$APPLY" = true ]; then
+  printf '\n== Applying manifest changes ==\n'
+  if [ -s "$TMPDIR/apply.tsv" ]; then
+    while IFS=$'\t' read -r name path; do
+      if git show "${BASE_REF}:${path}" | "${KUBECTL[@]}" apply -f - >"$TMPDIR/apply-${name}.out" 2>&1; then
+        printf '  applied %s (%s)\n' "$name" "$path"
+        manifest_applied=$((manifest_applied + 1))
+      else
+        printf '  FAILED %s (%s)\n' "$name" "$path"
+        sed 's/^/    /' "$TMPDIR/apply-${name}.out"
+        apply_failed=$((apply_failed + 1))
+      fi
+    done <"$TMPDIR/apply.tsv"
+  else
+    printf '  nothing to apply\n'
+  fi
+fi
 
-printf '\nSummary: %d manifest drift, %d live-only, %d sync/health issue(s), %d revision mismatch(es), %d not deployed (informational)\n' \
-  "$manifest_drift" "$live_only" "$status_issues" "$revision_issues" "$not_deployed"
+remaining_issues=$((manifest_drift - manifest_applied + live_only + status_issues + revision_issues))
 
-if [ "$total_issues" -eq 0 ]; then
-  printf 'OK: live Argo CD Applications match %s\n' "$BASE_REF"
+printf '\nSummary: %d manifest drift (%d applied, %d failed), %d live-only, %d sync/health issue(s), %d revision mismatch(es), %d not deployed (informational)\n' \
+  "$manifest_drift" "$manifest_applied" "$apply_failed" "$live_only" "$status_issues" "$revision_issues" "$not_deployed"
+
+if [ "$remaining_issues" -eq 0 ]; then
+  if [ "$manifest_applied" -gt 0 ]; then
+    printf 'OK: applied %d Application manifest change(s) from %s\n' "$manifest_applied" "$BASE_REF"
+    printf 'Argo CD will sync the updated Applications; re-run the script after sync to verify.\n'
+  else
+    printf 'OK: live Argo CD Applications match %s\n' "$BASE_REF"
+  fi
   exit 0
 fi
 
-printf 'DRIFT DETECTED: %d issue(s)\n' "$total_issues"
+printf 'DRIFT DETECTED: %d issue(s) remaining\n' "$remaining_issues"
 exit 1
