@@ -14,15 +14,16 @@ repo docs and is loaded on demand.
 
 ## Rule 2 — Routing table
 
-| Task / code domain                                                     | Read before changing                                 |
-| ---------------------------------------------------------------------- | ---------------------------------------------------- |
-| Adding a new app, templates, app README format, PR process             | `CONTRIBUTING.md` (relevant section)                 |
-| Editing an existing app (`values.yaml`, `application.yaml`, `config/`) | `apps/<category>/<app>/README.md` and `values.yaml`  |
-| Root app-of-apps, sync waves, bootstrap                                | `bootstrap/system.yaml` and Rules below              |
-| Conventions (chart, secrets, storage, ingress)                         | Rules below and `CONTRIBUTING.md` § Adding a new App |
-| Regenerating `README.md` Apps tables / catalog tool                    | `packages/catalog/` and run `npm run generate`       |
-| CI, manifest validation, Helm template checks                          | `.github/workflows/` and `scripts/helm-validate.sh`  |
-| Deploying on the cluster, watching a rollout                           | Deploy and inspect below                             |
+| Task / code domain                                                     | Read before changing                                    |
+| ---------------------------------------------------------------------- | ------------------------------------------------------- |
+| Adding a new app, templates, app README format, PR process             | `CONTRIBUTING.md` (relevant section)                    |
+| Editing an existing app (`values.yaml`, `application.yaml`, `config/`) | `apps/<category>/<app>/README.md` and `values.yaml`     |
+| Root app-of-apps, sync waves, bootstrap                                | `bootstrap/system.yaml` and Rules below                 |
+| Conventions (chart, secrets, storage, ingress)                         | Rules below and `CONTRIBUTING.md` § Adding a new App    |
+| Regenerating `README.md` Apps tables / catalog tool                    | `packages/catalog/` and run `npm run generate`          |
+| Checking/fixing Argo CD drift from master                              | `packages/argocd-drift/` and run `npm run argocd-drift` |
+| CI, manifest validation, Helm template checks                          | `.github/workflows/` and `scripts/helm-validate.sh`     |
+| Deploying on the cluster, watching a rollout                           | Deploy and inspect below                                |
 
 When you add, rename, or remove a doc or convention, update this table and the
 routes that point to it.
@@ -56,6 +57,12 @@ npm run generate -- --check  # verify README is up to date (CI)
 `scripts/helm-validate.sh` renders every `app-template` app's `values.yaml`
 and validates the result (needs `helm` and `kubeconform`).
 
+`npm run argocd-drift -- [--apply] [--context <context>] [git-ref]` compares
+live Argo CD Applications and their sync state with the Application manifests
+on `git-ref` (default: `origin/master`). Pass `--apply` to `kubectl apply`
+drifted Application manifests (existing apps only). It needs `kubectl`; pass
+`--context` or set `KUBECTL_CONTEXT` to target a non-current context.
+
 Validate before finishing, matching the change:
 
 - Docs/README/catalog: `npm run format:check` and
@@ -72,6 +79,7 @@ Validate before finishing, matching the change:
 - `apps/<category>/<app>/` — one dir per app: `application.yaml` (ArgoCD), `values.yaml` (Helm), `README.md` (doc-generator input), optional `config/` (PVs, Infisical secrets, kustomization).
 - `bootstrap/system.yaml` — root app-of-apps deploying `apps/system` in sync-wave order.
 - `packages/catalog/` — TypeScript CLI that generates the `README.md` apps table.
+- `packages/argocd-drift/` — TypeScript CLI that reports/applies drift between live Argo CD Applications and `origin/master`.
 - `scripts/helm-validate.sh` — renders and validates app-template manifests.
 - `.github/workflows/` — CI: format, lint, typecheck, tests, kubeconform, helm-validate, docs check.
 
@@ -105,6 +113,8 @@ kubectl get pods -n default              # app pods
 kubectl logs -n default <pod>            # pod logs
 kubectl describe pod -n default <pod>    # events + config
 kubectl apply -f apps/<cat>/<app>/application.yaml  # deploy an app
+npm run argocd-drift               # check live Applications vs origin/master
+npm run argocd-drift -- --apply    # apply drifted Application manifests
 kubectl get ingress -A                   # check Traefik routes
 kubectl get secret -n default            # list secrets
 ```

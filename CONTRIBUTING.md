@@ -20,6 +20,7 @@ bootstrap/
   system.yaml           # root app-of-apps: deploys apps/system in sync-wave order
 packages/
   catalog/              # TypeScript CLI that generates the apps table in the main README.md
+  argocd-drift/         # TypeScript CLI that checks live Argo CD Applications against master
 .github/workflows/
   ci.yml                # lint + typecheck + test + kubeconform manifest validation
   docs.yml              # checks `npm run generate` output is up to date

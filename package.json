@@ -5,10 +5,12 @@
   "author": "Igor Leahu <igor.leahu24@gmail.com>",
   "packageManager": "npm@12.2.3",
   "workspaces": [
-    "packages/catalog"
+    "packages/catalog",
+    "packages/argocd-drift"
   ],
   "scripts": {
     "prepare": "husky",
+    "argocd-drift": "tsx packages/argocd-drift/src/cli.ts",
     "generate": "tsx packages/catalog/src/cli.ts",
     "test": "turbo test",
     "typecheck": "turbo typecheck",

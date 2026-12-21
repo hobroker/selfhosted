@@ -1,0 +1,35 @@
+{
+  "name": "@hobroker/selfhosted-argocd-drift",
+  "version": "1.0.0",
+  "description": "Compare live Argo CD Applications with Application manifests on a git ref",
+  "author": "Igor Leahu <igor.leahu24@gmail.com>",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "picocolors": "^1.1.1",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
