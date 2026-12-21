@@ -1,0 +1,14 @@
+apiVersion: tuppr.home-operations.com/v1alpha1
+kind: KubernetesUpgrade
+metadata:
+  name: kubernetes
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    # tuppr installs the CRDs in wave 0; skip the dry-run until they exist.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  kubernetes:
+    # Kept at the currently running version so deploying tuppr does not trigger
+    # an upgrade. Edit this version to upgrade Kubernetes.
+    # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+    version: v1.35.0
