@@ -16,11 +16,15 @@ Closes #
 - [ ] Docs
 - [ ] Other
 
-### Deployment notes
+### Before merging
 
-<!-- Anything needed before merging? e.g. secrets added to Infisical, new host
-directories, or a manual `kubectl apply` for new apps / `application.yaml`
-changes. Remove this section if none. -->
+<!-- Anything required before merging? e.g. secrets added to Infisical, new host
+directories. Remove this section if none. -->
+
+### After merging
+
+<!-- Any manual steps required after merging? e.g. `kubectl apply` for a new app's
+Application or an `application.yaml` change. Remove this section if none. -->
 
 ### Verification
 
