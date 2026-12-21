@@ -4,6 +4,14 @@ description: File a bug report for this project
 labels: ["bug"]
 
 body:
+  - type: input
+    id: affected
+    attributes:
+      label: Affected app / component
+      placeholder: e.g. jellyfin, packages/catalog, CI
+    validations:
+      required: false
+
   - type: textarea
     id: description
     attributes:
@@ -16,7 +24,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Help us reproduce the issue by listing the exact steps,
+      description: Help us reproduce the issue by listing the exact steps.
       placeholder: |
         1. Go to '...'
         2. Run '...'
@@ -50,3 +58,12 @@ body:
         - Other
     validations:
       required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs / status
+      description: Pod logs, `kubectl describe`, or ArgoCD sync errors, if relevant.
+      render: shell
+    validations:
+      required: false

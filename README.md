@@ -36,10 +36,10 @@ Run your own media server, backups, monitoring, automation, and more — on hard
 
 ## Overview
 
-**<!-- stats:start -->32 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed the same way — one Helm chart plus GitOps. The stack:
+**<!-- stats:start -->32 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed with GitOps. Apps use their upstream Helm chart where it fits, falling back to a shared chart otherwise. The stack:
 
 - **[Kubernetes](https://kubernetes.io/)** — runs everything (distribution-agnostic: Talos, k3s, …)
-- **[bjw-s app-template](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)** — the single Helm chart every app is built on, so configs stay consistent
+- **[bjw-s app-template](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)** — the shared Helm chart for apps without a suitable upstream chart, so configs stay consistent
 - **[ArgoCD](https://argo-cd.readthedocs.io/)** — GitOps controller; continuously syncs this repo to the cluster
 - **[Traefik](https://traefik.io/)** — ingress / reverse proxy (`<app>.<domain>`)
 - **[Infisical](https://infisical.com/)** — injects secrets into pods at deploy time
@@ -88,7 +88,7 @@ Pick an app and follow its `README.md` — each one has copy-paste commands for 
 kubectl apply -f apps/backup/syncthing/application.yaml
 ```
 
-Prefer plain Helm? Each app's README lists the exact `helm upgrade --install` commands. The apps install from the remote `app-template` chart (not a local one), so there's no `helm install <path>`. See [Deploying an App](#deploying-an-app) for details.
+Prefer plain Helm? Each app's README lists the exact `helm upgrade --install` commands. Apps install from a remote chart — `app-template` or an upstream chart where suitable, never a local one — so there's no `helm install <path>`. See [Deploying an App](#deploying-an-app) for details.
 
 ## How It Works
 
@@ -144,11 +144,13 @@ Longhorn also provides a `longhorn-retain` StorageClass, whose `Retain` reclaim 
 
 Secrets are managed via [Infisical](https://infisical.com/) using the [infisical-operator](apps/system/infisical-operator). Each app's `README.md` lists the required secrets and the Infisical secret name they are sourced from.
 
-If you don't use Infisical, you can create Kubernetes Secrets manually — just make sure the Secret names and keys match what each app's templates expect.
+If you don't use Infisical, remove or skip every `InfisicalSecret` manifest in the app's `config/` (filenames vary — e.g. prometheus-operator uses `infisical-grafana-secret.yaml`) and its entry in `config/kustomization.yaml`, if present. With ArgoCD, commit that removal to a repository you control and point the Application's `repoURL` sources there before syncing; otherwise ArgoCD keeps reading the upstream `HEAD`. Then create Kubernetes Secrets manually — make sure the Secret names and keys match what the app's templates expect.
 
 ## Deploying an App
 
 Before deploying any app, review its `values.yaml` and update domains, paths, and other environment-specific values to match your setup. Some apps contain hardcoded domains (e.g. `jellyfin.hobroker.me`) that must be changed.
+
+Also make sure the required host directories ([Host Directories](#host-directories)) and secrets ([Secrets](#secrets)) exist first — a missing secret prevents the container from starting; check pod events with `kubectl describe pod <pod>`.
 
 Each app's `README.md` includes instructions for both **ArgoCD** and **plain Helm** deployment, along with any extra steps required (secrets, host volumes, config files).
 
@@ -239,7 +241,7 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 
 - **Pod stuck in `Pending`** — check that the PersistentVolume exists and the host directory has been created (`kubectl describe pod <name>` will show the exact error)
 - **ArgoCD sync failed** — run `argocd app get <name>` or check the ArgoCD UI for error details
-- **Ingress not reachable** — verify Traefik is running (`kubectl get pods -n traefik`) and that your domain's DNS points to the cluster's external IP
+- **Ingress not reachable** — verify Traefik is running (`kubectl get pods -n kube-system`) and that your domain's DNS points to the cluster's external IP
 - **Secrets missing** — ensure the Infisical operator is synced, or create the required Kubernetes Secrets manually (check the app's `README.md` for the expected Secret names)
 
 ## References
@@ -254,6 +256,8 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Using a coding agent? Point it at [AGENTS.md](AGENTS.md) — the agent entrypoint that routes to the docs relevant to its task.
 
 If you find this useful:
 

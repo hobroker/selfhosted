@@ -1,5 +1,8 @@
 # Contributing
 
+Using a coding agent? Start it at [`AGENTS.md`](AGENTS.md); it routes to the
+relevant sections of this file and the repo docs.
+
 ## Project Structure
 
 ```
@@ -7,7 +10,7 @@ apps/
   <category>/           # automation, backup, development, media, monitoring, network, system
     <app>/
       application.yaml  # ArgoCD Application manifest
-      values.yaml       # Helm values overrides (bjw-s-labs/app-template chart)
+      values.yaml       # Helm values overrides (upstream chart if suitable, else bjw-s-labs/app-template)
       README.md         # Install instructions, secrets, host volumes — parsed by the doc generator
       config/           # Optional: extra manifests (ArgoCD applies this dir)
         pv.yaml                        # PersistentVolume (hostPath)
@@ -84,8 +87,10 @@ spec:
 > existing ones). To keep it out of the wave and deploy it manually — like
 > `argocd` and `rancher` — add it to the root's `exclude` instead.
 
-**`values.yaml`** — your Helm values overrides for the `app-template` chart
-(`controllers`, `containers`, `service`, `persistence`, `ingress`, …). See the
+**`values.yaml`** — your Helm values overrides for the app's chart
+(`controllers`, `containers`, `service`, `persistence`, `ingress`, …). Use the
+upstream project's Helm chart when it is a good fit; otherwise use the
+`app-template` chart shown in the template above. See the
 [app-template docs](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)
 and the [fully-commented values reference](https://github.com/bjw-s-labs/helm-charts/blob/main/charts/library/common/values.yaml)
 for every option, and any existing app under `apps/` for a working example.
@@ -228,4 +233,4 @@ title and fails the PR otherwise.
 
 ## Keeping Docs in Sync
 
-If you change the app README format, categories, or PR process in this file, also check `CLAUDE.md` — it summarizes and links to this information for AI assistant context.
+When you change a convention, the app README format, categories, or the PR process, update every doc that states it in the same change: this file, `AGENTS.md` (which `CLAUDE.md` imports), and `README.md` where it applies. `AGENTS.md` is the agent entrypoint and should route to this file rather than duplicate its templates.
