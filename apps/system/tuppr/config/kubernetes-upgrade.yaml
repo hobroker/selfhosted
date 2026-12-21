@@ -11,4 +11,4 @@ spec:
     # Kept at the currently running version so deploying tuppr does not trigger
     # an upgrade. Edit this version to upgrade Kubernetes.
     # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-    version: v1.35.0
+    version: v1.36.8

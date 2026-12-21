@@ -11,4 +11,4 @@ spec:
     # Kept at the currently running version so deploying tuppr does not trigger
     # an upgrade. Bump one Talos minor at a time when ready to upgrade.
     # renovate: datasource=docker depName=ghcr.io/siderolabs/talos
-    version: v1.12.6
+    version: v1.13.14
