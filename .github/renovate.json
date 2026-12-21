@@ -14,7 +14,7 @@
       "description": "Track Talos and Kubernetes upgrade plan versions",
       "managerFilePatterns": ["/^apps/system/tuppr/config/(?:talos|kubernetes)-upgrade\\.yaml$/"],
       "matchStrings": [
-        "# renovate: datasource=docker depName=(?<depName>\\S+)\\n\\s+version:\\s*(?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s+version:\\s*(?<currentValue>\\S+)"
       ]
     }
   ],
