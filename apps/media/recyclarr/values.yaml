@@ -24,7 +24,7 @@ controllers:
         nameOverride: recyclarr-sync
         image:
           repository: ghcr.io/recyclarr/recyclarr
-          tag: 8
+          tag: 9
           pullPolicy: IfNotPresent
         args:
           - sync
