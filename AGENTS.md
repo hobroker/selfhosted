@@ -45,7 +45,7 @@ Docs that disagree with the code are bugs. Fix them, do not work around them.
 
 ```shell
 npm install          # install dependencies
-npm run lint         # ESLint across all packages
+npm run lint         # ESLint across the repo (root + packages)
 npm run lint:fix     # auto-fix lint issues
 npm run format       # Prettier on all files
 npm run format:check # check formatting without writing
