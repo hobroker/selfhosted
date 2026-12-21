@@ -1,0 +1,15 @@
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+monitoring:
+  serviceMonitor:
+    enabled: true
+    annotations:
+      # Prometheus operator installs the ServiceMonitor CRD; don't block the
+      # sync if tuppr is applied before prometheus-operator.
+      argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true

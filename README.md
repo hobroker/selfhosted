@@ -36,7 +36,7 @@ Run your own media server, backups, monitoring, automation, and more — on hard
 
 ## Overview
 
-**<!-- stats:start -->33 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed with GitOps. Apps use their upstream Helm chart where it fits, falling back to a shared chart otherwise. The stack:
+**<!-- stats:start -->34 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed with GitOps. Apps use their upstream Helm chart where it fits, falling back to a shared chart otherwise. The stack:
 
 - **[Kubernetes](https://kubernetes.io/)** — runs everything (distribution-agnostic: Talos, k3s, …)
 - **[bjw-s app-template](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)** — the shared Helm chart for apps without a suitable upstream chart, so configs stay consistent
@@ -124,6 +124,7 @@ The resulting order (apps in the same wave deploy in parallel):
 2. [longhorn](apps/system/longhorn) · [traefik](apps/system/traefik) — persistent storage + ingress
 3. [infisical-operator](apps/system/infisical-operator) — secret injection
 4. [reloader](apps/system/reloader) — rolling restarts on config/secret changes
+5. [tuppr](apps/system/tuppr) — automated Talos Linux and Kubernetes upgrades
 
 > Every app — system and workload alike — sets `syncPolicy.automated`, so ArgoCD deploys changes as soon as they are pushed; for system apps it also lets the app-of-apps drive them in order. Two system apps sit outside the wave and their Application is applied manually: [argocd](apps/system/argocd) (bootstrapped separately, manages itself) and [rancher](apps/system/rancher) (an optional management UI).
 
@@ -224,15 +225,16 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 
 ### System
 
-| App                                                  | Description                                                                     | Source Code                              |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------- |
-| [argocd](apps/system/argocd)                         | Declarative GitOps CD for Kubernetes                                            | <https://github.com/argoproj/argo-cd>    |
-| [infisical-operator](apps/system/infisical-operator) | Operator to fetch secrets from Infisical.                                       | <https://github.com/Infisical/infisical> |
-| [longhorn](apps/system/longhorn)                     | Cloud-native distributed block storage for Kubernetes.                          | <https://github.com/longhorn/longhorn>   |
-| [metallb](apps/system/metallb)                       | Layer 2 load balancer for bare-metal Kubernetes clusters                        | <https://github.com/metallb/metallb>     |
-| [rancher](apps/system/rancher)                       | Container management platform                                                   | <https://github.com/rancher/rancher>     |
-| [reloader](apps/system/reloader)                     | K8s controller that triggers rolling upgrades when ConfigMaps or Secrets change | <https://github.com/stakater/Reloader>   |
-| [traefik](apps/system/traefik)                       | HTTP reverse proxy and load balancer                                            | <https://github.com/traefik/traefik>     |
+| App                                                  | Description                                                                            | Source Code                                |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------ |
+| [argocd](apps/system/argocd)                         | Declarative GitOps CD for Kubernetes                                                   | <https://github.com/argoproj/argo-cd>      |
+| [infisical-operator](apps/system/infisical-operator) | Operator to fetch secrets from Infisical.                                              | <https://github.com/Infisical/infisical>   |
+| [longhorn](apps/system/longhorn)                     | Cloud-native distributed block storage for Kubernetes.                                 | <https://github.com/longhorn/longhorn>     |
+| [metallb](apps/system/metallb)                       | Layer 2 load balancer for bare-metal Kubernetes clusters                               | <https://github.com/metallb/metallb>       |
+| [rancher](apps/system/rancher)                       | Container management platform                                                          | <https://github.com/rancher/rancher>       |
+| [reloader](apps/system/reloader)                     | K8s controller that triggers rolling upgrades when ConfigMaps or Secrets change        | <https://github.com/stakater/Reloader>     |
+| [traefik](apps/system/traefik)                       | HTTP reverse proxy and load balancer                                                   | <https://github.com/traefik/traefik>       |
+| [tuppr](apps/system/tuppr)                           | Kubernetes controller for automated, orchestrated Talos Linux and Kubernetes upgrades. | <https://github.com/home-operations/tuppr> |
 
 <!-- apps:end -->
 

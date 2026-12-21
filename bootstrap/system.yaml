@@ -5,7 +5,7 @@
 #
 # It discovers every apps/system/<app>/application.yaml (except argocd and
 # rancher, see excludes below) and deploys them in sync-wave order:
-#   metallb (1) -> longhorn / traefik (2) -> infisical-operator (3) -> reloader (4)
+#   metallb (1) -> longhorn / traefik (2) -> infisical-operator (3) -> reloader (4) -> tuppr (5)
 # Ordering only holds because the child apps set syncPolicy.automated, so each
 # wave is synced and healthy before the next begins.
 apiVersion: argoproj.io/v1alpha1
