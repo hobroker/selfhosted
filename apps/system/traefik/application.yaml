@@ -33,3 +33,6 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+      # The chart does not expose ServiceMonitor annotations, and the config
+      # includes an InfisicalSecret; both CRDs are installed by other apps.
+      - SkipDryRunOnMissingResource=true

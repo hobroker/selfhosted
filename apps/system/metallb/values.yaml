@@ -4,3 +4,13 @@ prometheus:
   serviceMonitor:
     enabled: true
     jobLabel: metallb
+    speaker:
+      annotations:
+        # Prometheus operator installs the ServiceMonitor CRD; don't block the
+        # sync if metallb is applied before prometheus-operator.
+        argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    controller:
+      annotations:
+        # Prometheus operator installs the ServiceMonitor CRD; don't block the
+        # sync if metallb is applied before prometheus-operator.
+        argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true

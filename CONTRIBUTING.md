@@ -88,6 +88,19 @@ spec:
 > existing ones). To keep it out of the wave and deploy it manually — like
 > `argocd` and `rancher` — add it to the root's `exclude` instead.
 
+> **CRDs installed by another app:** if an app's chart or `config/` manifests
+> create a custom resource whose CRD is installed by a different Application
+> (for example Prometheus Operator `ServiceMonitor`, `PrometheusRule`, or
+> `PodMonitor`, or an `InfisicalSecret`), add
+> `argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true` to the
+> resource — or set `SkipDryRunOnMissingResource=true` in the Application's
+> `spec.syncPolicy.syncOptions` when the chart does not expose resource
+> annotations. Otherwise Argo CD's pre-sync dry run fails while the CRD is
+> missing. The annotation only skips the dry run; the CRD must still exist
+> before the resource is applied, so order system apps' sync waves in
+> `bootstrap/system.yaml` so CRD-owning apps (like `infisical-operator`) sync
+> before their dependents.
+
 **`values.yaml`** — your Helm values overrides for the app's chart
 (`controllers`, `containers`, `service`, `persistence`, `ingress`, …). Use the
 upstream project's Helm chart when it is a good fit; otherwise use the

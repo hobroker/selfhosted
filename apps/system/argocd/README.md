@@ -34,7 +34,7 @@ Once ArgoCD is running, deploy all system apps in the correct order with the roo
 kubectl apply -f bootstrap/system.yaml
 ```
 
-This creates and auto-syncs metallb, longhorn, traefik, infisical-operator, and reloader in [sync-wave](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/) order. See [System App Order](../../../README.md#system-app-order) for the waves.
+This creates and auto-syncs metallb and infisical-operator, longhorn and traefik, reloader, and tuppr in [sync-wave](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/) order. See [System App Order](../../../README.md#system-app-order) for the waves.
 
 Workload apps (and rancher) are registered individually; once registered they auto-sync:
 

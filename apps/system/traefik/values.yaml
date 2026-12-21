@@ -28,6 +28,10 @@ metrics:
   prometheus:
     service:
       enabled: true
+    # The chart fails to render the ServiceMonitor when the Prometheus
+    # Operator CRD is not installed in the cluster yet; skip that capability
+    # check so traefik can sync before prometheus-operator on a fresh cluster.
+    disableAPICheck: true
     serviceMonitor:
       enabled: true
       jobLabel: traefik
