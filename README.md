@@ -36,7 +36,7 @@ Run your own media server, backups, monitoring, automation, and more — on hard
 
 ## Overview
 
-**<!-- stats:start -->32 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed with GitOps. Apps use their upstream Helm chart where it fits, falling back to a shared chart otherwise. The stack:
+**<!-- stats:start -->33 self-hosted apps across 7 categories<!-- stats:end -->**, all deployed with GitOps. Apps use their upstream Helm chart where it fits, falling back to a shared chart otherwise. The stack:
 
 - **[Kubernetes](https://kubernetes.io/)** — runs everything (distribution-agnostic: Talos, k3s, …)
 - **[bjw-s app-template](https://bjw-s-labs.github.io/helm-charts/docs/app-template/)** — the shared Helm chart for apps without a suitable upstream chart, so configs stay consistent
@@ -209,11 +209,12 @@ Then sync it in the ArgoCD UI or with `argocd app sync <name>`.
 
 ### Monitoring
 
-| App                                                        | Description                                                                         | Source Code                                                  |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| [grafana-backup](apps/monitoring/grafana-backup)           | Cron job to backup Grafana settings by using the Grafana API                        | <https://github.com/ysde/grafana-backup-tool>                |
-| [prometheus-operator](apps/monitoring/prometheus-operator) | Operator that manages Prometheus, Grafana, and related monitoring components in K8s | <https://github.com/prometheus-operator/prometheus-operator> |
-| [scraparr](apps/monitoring/scraparr)                       | Prometheus Exporter for various components of the \*arr Suite.                      | <https://github.com/thecfu/scraparr>                         |
+| App                                                        | Description                                                                                                | Source Code                                                  |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [grafana-backup](apps/monitoring/grafana-backup)           | Cron job to backup Grafana settings by using the Grafana API                                               | <https://github.com/ysde/grafana-backup-tool>                |
+| [prometheus-operator](apps/monitoring/prometheus-operator) | Operator that manages Prometheus, Grafana, and related monitoring components in K8s                        | <https://github.com/prometheus-operator/prometheus-operator> |
+| [scraparr](apps/monitoring/scraparr)                       | Prometheus Exporter for various components of the \*arr Suite.                                             | <https://github.com/thecfu/scraparr>                         |
+| [trivy-operator](apps/monitoring/trivy-operator)           | Kubernetes-native security scanner for vulnerabilities, misconfigurations, exposed secrets, and compliance | <https://github.com/aquasecurity/trivy-operator>             |
 
 ### Network
 

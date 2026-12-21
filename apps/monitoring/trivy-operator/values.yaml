@@ -1,0 +1,36 @@
+# Scan Jobs are heavy; keep concurrency low enough for the homelab nodes.
+operator:
+  scanJobsConcurrentLimit: 2
+  scanJobTTL: "1h"
+
+# Skip high-churn / infrastructure namespaces. Workload apps in default and
+# monitoring are still scanned.
+excludeNamespaces: "kube-system,kube-public,kube-node-lease,longhorn-system"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+trivy:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+
+service:
+  # Give the metrics service a ClusterIP so Prometheus can scrape it.
+  headless: false
+
+serviceMonitor:
+  enabled: true
+  annotations:
+    # Prometheus operator installs the ServiceMonitor CRD; don't block the sync
+    # if trivy-operator is applied before prometheus-operator.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
