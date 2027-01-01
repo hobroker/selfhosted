@@ -7,7 +7,7 @@ controllers:
       main:
         image:
           repository: adguard/adguardhome
-          tag: v1.0.2
+          tag: v1.0.3
           pullPolicy: IfNotPresent
 
 service:
